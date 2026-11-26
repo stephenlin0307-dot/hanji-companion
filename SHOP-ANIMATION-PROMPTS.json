@@ -1,0 +1,13 @@
+{
+  "mode": "built-in image_gen",
+  "requests": [
+    {
+      "asset": "shop-jump.png",
+      "prompt": "Create a production transparent sprite atlas for a native cat companion app, matching the 4 attached identity references: row1 Hanji cream folded ears, row2 Ganma dark tabby, row3 Olen black, row4 Tudou SLIM orange-white. Soft realistic 3D fur, same individual faces, coats, ear shapes, proportions. EXACT 8 equal columns x4 equal rows, wide 2:1 canvas, 32 full-body animation frames. One cat per row, 8 sequential distinct frames. Consistent scale, clean generous transparent margins inside every cell, no bleed between cells. No grid, text, labels, props, backgrounds or floor shadows. Real transparent alpha. ANIMATION: smooth jump onto a raised platform off screen to the RIGHT. Frame1 squat hindlegs loaded, frame2 hindlegs pushing floor forepaws forward, frame3 airborne forepaws reaching forward/up hindlegs extended, frame4 airborne legs neatly tucked, frame5 forward forepaws stretched to land, frame6 front paws landing and hindquarters following, frame7 four-paw crouch absorbing landing, frame8 standing balanced looking right. Full tail visible in each cell; keep torso center registered, app supplies the moving trajectory, don't progressively shift cat within cells. No platform drawn."
+    },
+    {
+      "asset": "shop-hug.png",
+      "prompt": "Create a production transparent sprite atlas for a native cat companion app, matching the 4 attached identity references: row1 Hanji cream folded ears, row2 Ganma dark tabby, row3 Olen black, row4 Tudou SLIM orange-white. Soft realistic 3D fur, same individual faces, coats, ear shapes, proportions. EXACT 8 equal columns x4 equal rows, wide 2:1 canvas, 32 full-body animation frames. One cat per row, 8 sequential distinct frames. Consistent scale, clean generous transparent margins inside every cell, no bleed between cells. No grid, text, labels, props, backgrounds or floor shadows. Real transparent alpha. ANIMATION: cat lying sideways hugging and rolling around an INVISIBLE small fish pillow, forepaws curled around empty space in front of chest so app can insert the real pillow. Frame1 lying on right side forepaws reaching forward, frame2 draws forepaws together hugging, frame3 hindlegs curl playful bunny-kick, frame4 rolls toward back belly up paws around invisible pillow, frame5 on back paws still curled holding, frame6 rolls toward left side, frame7 left side hugs tighter, frame8 settles into initial side cuddle. Keep head facing viewer/right generally, tail stays inside cell. Distinct real body poses, not duplicate rotated pictures. Keep full cat including legs, no pillow or other object drawn; no oversized bellies."
+    }
+  ]
+}

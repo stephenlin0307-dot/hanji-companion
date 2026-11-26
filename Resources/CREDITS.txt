@@ -1,0 +1,12 @@
+函吉的小日子 — 素材來源
+
+四貓造型依使用者提供的 HANJI / GANMA / OLEN / TUDOU 參考圖與既有函吉寵物素材製作。
+新增動畫圖與道具圖由 OpenAI ImageGen 生成；提示與來源記錄見原始碼包 ASSET-PROMPTS-V2.json、PAW-ANIMATION-PROMPT.json、MEAL-ANIMATION-PROMPTS.json、SHOP-ANIMATION-PROMPTS.json、SHOP-NIBBLE-PROMPT.json 與 SHOP-PUSH-PROMPT.json。
+
+貓叫聲：Meow.ogg，Dan Crosby (Dcrosby)，貓咪 Silas。
+來源：https://commons.wikimedia.org/wiki/File:Meow.ogg
+授權：Creative Commons Attribution-ShareAlike 3.0 Unported
+https://creativecommons.org/licenses/by-sa/3.0/
+修改：轉成 WAV、降低 5 dB、開頭 0.01 秒和結尾 0.04 秒淡入淡出。
+修改後的 Sounds/meow-soft.wav 仍採 CC BY-SA 3.0；播放時依角色略調速度。
+原作者未代言本 App。此音效授權不代表整個 App 採相同授權。

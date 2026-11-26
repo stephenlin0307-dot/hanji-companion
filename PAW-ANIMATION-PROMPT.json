@@ -1,0 +1,11 @@
+{
+  "asset": "Resources/paw-play.png",
+  "source": "Resources/Resources/paw-play.png",
+  "prompt": "Create one transparent animation sprite atlas for a native desktop cat companion app. The four supplied images are REFERENCE SHEETS ONLY: image 1 is cream folded-ear HANJI, image 2 dark tabby GANMA, image 3 sleek black OLEN, image 4 slim orange-and-white TUDOU. Match each cat's exact face, ear shape, colors, proportions and soft realistic 3D fur quality. This is a NEW animation atlas of playful front-paw reaching, not an edit of those sheets.\n\nCANVAS: wide 2:1 aspect ratio, ideally 2048 x 1024. EXACT GRID: 8 equal columns by 4 equal rows, 32 isolated full-body cat frames. Row 1 HANJI; row 2 GANMA; row 3 OLEN; row 4 TUDOU. Each row is ONE coherent 8-frame motion cycle. ALL frames face screen RIGHT in three-quarter profile, consistent scale, pelvis and planted hind feet locked in the same local cell position. Leave clear transparent margins inside every cell so no body, whisker or tail crosses the cell boundary.\n\nMotion across columns for EVERY cat:\n1 alert low crouch looking up-right at an invisible feather;\n2 shift weight to hindquarters and lift the nearest FRONT PAW visibly away from floor;\n3 raised front paw extends upward-right, elbow beginning to straighten;\n4 full front leg reach, paw high and forward, spread toes, unmistakable playful batting;\n5 front paw swats forward/down through invisible feather contact, clear distinct extended leg;\n6 paw follows through downward, playful head tilt;\n7 retract paw toward chest, elbow bent;\n8 set paw down and return to the initial alert crouch.\nMake the paw reach BIG and unmistakable at columns 3/4/5, not grooming or licking. No standing human-like posture. Natural feline anatomy, exactly four limbs, no extra paws. No props, no wand, no strings, no food, no text, no symbols, no scenery, no floor, no shadow plane, no grid lines. Preserve true alpha transparency. Keep TUDOU slender and healthy, not obese. Same lighting and consistent design throughout.",
+  "references": [
+    "Resources/hanji-smooth.png",
+    "Resources/ganma-smooth.png",
+    "Resources/olen-smooth.png",
+    "Resources/tudou-smooth.png"
+  ]
+}

@@ -1,0 +1,70 @@
+Hanji Companion — native macOS offline family pet app
+
+Build: zsh build.sh /absolute/output/directory
+Requires Swift compiler and macOS SDK (Xcode / Command Line Tools).
+Runtime: Apple Silicon Mac, macOS 13+. AppKit + SwiftUI. No third-party runtime, network calls, account integration, API token, telemetry or external service.
+
+Install bundle in /Applications for all local accounts. NSApplication regular activation provides the Dock icon. Each account has its own Dock preferences and Application Support saves. Closing the main window keeps desktop pets alive; Command-Q exits.
+
+Validation:
+<app>/Contents/MacOS/HanjiCompanion --self-test
+<app>/Contents/MacOS/HanjiCompanion --smoke-test --data-directory /absolute/fresh/test/folder
+Use a fresh isolated directory for each smoke test. Never use a user's real save directory. Release tests use precondition, not disabled assert.
+
+Sources:
+Core.swift: preferences, focus clock.
+Game.swift: currency, care, purchases, gifts and gentle offline decay.
+Family.swift: four identities and independent autonomous priorities.
+CompanionStore.swift: current-user persistence, preference migration, room interactions.
+Views.swift: home/shop/settings UI, 104 animation cells per cat, bilingual names and larger summon/return controls.
+SpriteFrame.swift: deterministic atlas cell extraction, neighbour-bleed isolation, shared foot baseline.
+Collision.swift: full sprite bounds, swept drag collision, continuous avoidance, restoring overlapping saved positions, room spacing.
+Physics.swift: gravity, bouncing, friction and constrained feather movement.
+Props.swift: textured props, cat-relative dimensions, room wand rendering.
+DesktopProps.swift: independent draggable prop windows and physical response.
+Toys.swift: mouse-controlled desktop wand; feet remain grounded while chasing.
+RoomPointer.swift: native scene tracking and pointer sampling, including tool activation while the cursor is already in the scene.
+Interaction.swift: spatial recipient selection, stable nearby targeting, per-tool handoff, held-food dwell and recall across both surfaces.
+InteractionTests.swift: isolated tests for all cats/tools, transfer cleanup, hidden/distant cats, recall and inventory persistence.
+Meals.swift: distinct eating and drinking atlases, approach/arrival state, mouth-to-dish alignment, moved-dish interruption and water ripples.
+MealTests.swift: isolated integration test and visual QA render.
+ShopPlay.swift / ShopTests.swift: distinct furniture/pillow actions, jump trajectories, occlusion, low ball pushes, actual desktop food arrival and visual QA.
+Meows.swift: bundled real meow playback with volume control and rate variation; no speech.
+Main.swift: four native desktop windows, Dock/menu-bar integration, roaming, window-edge approach.
+
+All four cats have 104 cells: idle 8, walking 16, grooming 8, sleeping 8, rubbing 8, reaching/batting 8, eating/chewing 8, drinking/lapping 8, jumping 8, hugging/rolling 8, standing grass nibbling 8 and low ball pushing 8. PawPlay.swift synchronises contact impulses to the reaching frame, gives one impulse per swipe, supports missed swipes and keeps feet planted while batting. Sprite presentation is scheduled at 30 Hz; position and physical simulation at 60 Hz. Reduced motion is available. Cats communicate through actions and meows, with no speech bubbles or attached state badges.
+
+Props/furniture remain in independent positions. Room placements persist; desktop placements are remembered when a prop is brought out again. Loose toys move from user release or paw impulse. Per-cat needs remain internal; the UI presents play controls and game progress.
+
+Version 1.1.1: used food/water servings are removed from both the room and native desktop when feeding finishes or is interrupted by another action. Arrival is tracked separately from the current mouth cycle, so moving a used bowl does not leave it behind. Unreached servings stay available. visibleMealProps persists visibility independently of placement coordinates; consumed servings do not reappear on launch, and the next serving reuses its saved position. Old preferences without that visibility field start with leftover food cleared; toy/furniture placements are preserved.
+
+Version 1.2: wand and loose-toy recipients follow physical proximity, with a small handoff margin and bounded reach. Food keys identify servings, not exclusive owners: dragging transfers the same serving without cloning or teleporting it. Holding food near a room cat for 0.35 seconds serves it once. Furniture placement elicits a nearby rest/rub response. Recall puts away all interactive props on both surfaces while preserving purchases and coordinates. visibleRoomToys distinguishes stored placements from visible toys; legacy saves retain their previously visible toys until recalled. Cats resume autonomous routines after a short pause.
+
+Version 1.3: names are 函吉 Hanji, 柑罵 Ganma, 黑輪 Olen, 土豆 Tudou; stable save/resource IDs are unchanged. Desktop feeding chooses a reachable side and constrains the visible sprite rather than transparent panel margins. Cursor hover no longer cancels purposeful prop approach; actual cat dragging still takes priority. Cat panels forward drags over an overlapping prop to the prop, so existing food and toys remain movable. All shop objects can transfer to any nearby cat: hop onto/off platforms, low pushes and rolling-ball pursuit, standing grass bites with pot movement, hiding/peeking in boxes, fish-pillow hugs/rolls, and hopping onto beds to sleep. Props remain fixed except for direct physical contact; pillow art moves only while held.
+
+Shop validation:
+<app>/Contents/MacOS/HanjiCompanion --shop-test --data-directory /absolute/fresh/test/folder
+Checks 128 new frames, all four bilingual identities, actual timed desktop food arrival at screen edges while hovered, all five furniture/pillow actions in both scenes, hop/landing/finish, and transfer of the same existing object across all four visible cats. Writes shop-preview.png.
+New assets/prompts were produced with built-in image_gen: SHOP-ANIMATION-PROMPTS.json (jump/hug), SHOP-NIBBLE-PROMPT.json and SHOP-PUSH-PROMPT.json. All four shop-*.png atlases are embedded in Resources.
+
+Window approach reads only owner PID and window bounds through CGWindowListCopyWindowInfo. No title, screenshot or content is read. If geometry is unavailable, the cat remains in place and rubs. No accessibility or screen recording permission is required for the core app.
+
+Assets are embedded locally. This public repository includes the final runtime art; the app bundles the four final *-smooth.png sheets and props.png / paw-play.png / meal-eating.png / meal-drinking.png. TUDOU was revised to a slimmer build.
+
+Generation prompts/provenance: ASSET-PROMPTS.txt (earlier assets), ASSET-PROMPTS-V2.json (base 48-frame sheets and props), PAW-ANIMATION-PROMPT.json (8 extra paw frames per cat), MEAL-ANIMATION-PROMPTS.json (eating and drinking, 8 frames per cat each). Runtime assets reside in Resources, so the source can be rebuilt without access to local generation paths. Image alpha is verified composited on cream and in the running app.
+
+Audio attribution and CC BY-SA 3.0 license link: Resources/CREDITS.txt. meow-soft.wav is a modified Meow.ogg by Dan Crosby (Dcrosby), Silas; reduced 5 dB, 0.01-second fade in and 0.04-second fade out. Output: 0.778798 s, mono PCM s16le 44.1 kHz, -27 LUFS, -15.2 dBTP. Audio-only compliance passed; chapter/subtitle warnings do not apply to this short effect.
+
+Meal integration and visual QA:
+<app>/Contents/MacOS/HanjiCompanion --meal-test --data-directory /absolute/fresh/test/folder
+Writes meal-preview.png and home-meal-preview.png inside that isolated folder. Checks all food types, both orientations, stationary dishes, interrupted/resumed feeding, native desktop alignment, cancellation, completion cleanup, unaffected cats/toys/furniture, saved placements, relaunch and legacy preference migration.
+
+Maintenance: --quit-running-instances requests normal termination of existing instances in the current macOS session and waits up to five seconds. Saves are preserved; it does not force-kill.
+
+Spatial interaction and recall QA:
+<app>/Contents/MacOS/HanjiCompanion --interaction-test --data-directory /absolute/fresh/test/folder
+Writes interaction-preview.png. Tests room and desktop props across all four cats while the selected card stays fixed, including paw impulses, food handoff/completion, furniture, hidden/distant exclusion, recall, restored inventory and reopening a recalled toy.
+
+Version 1.3.1: owned shop items appear alongside the care tools in the home inventory grid. Each has a room action and desktop placement button. The grid is derived from persisted ownership, so recalled items and existing purchases remain available. Returning home reveals the inventory in smaller windows; the shop links back to this shared tool shelf.
+
+Version 1.3.2: one shared InventoryCard renders care and shop tools at the same 78-point height, with only art and name. Shop cards drag directly onto the desktop (including empty space) or into the room; the separate placement button is removed. InventoryDrag.swift uses a local native mouse gesture with an image preview and Escape cancellation, without global event capture or clipboard export. Releases reposition existing objects at the pointer, respect screen bounds, persist placements, validate ownership, and cancel over home controls. RoomPointer.swift reports the visible room rectangle so clipped areas are not drop targets. --interaction-test also covers inventory release routing, all six objects, reuse, recall, and persistence.
