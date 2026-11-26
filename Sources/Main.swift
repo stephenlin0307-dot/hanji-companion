@@ -49,6 +49,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             return nil
         }()
         store = CompanionStore(directory: dataDirectory)
+        store.languageDidChange = { [weak self] in self?.refreshLanguage() }
         store.showHome = { [weak self] in self?.showHome() }
         store.updatePanel = { [weak self] in self?.refreshPanel() }
         store.movePet = { [weak self] id, target in self?.roam(id, toward: target) }
@@ -67,7 +68,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         pawTimer = Timer.scheduledTimer(withTimeInterval:0.15,repeats:true) { [weak self] _ in self?.checkDesktopPaws() }
         createMenus()
         home = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1030, height: 750), styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
-        home.title = "函吉的小日子"
+        home.title = store.t("函吉的小日子")
         home.titlebarAppearsTransparent = true
         home.titleVisibility = .hidden
         home.isReleasedWhenClosed = false
@@ -79,7 +80,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         for cat in CatIdentity.all {
             let panel = PetPanel(contentRect: NSRect(x: 0, y: 0, width: 270, height: 235), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
             panel.isOpaque = false; panel.backgroundColor = .clear; panel.hasShadow = false
-            panel.title=cat.displayName
+            panel.title=cat.displayName(in:store.language)
             panel.hidesOnDeactivate = false; panel.isReleasedWhenClosed = false
             panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
             panel.contentView = NSHostingView(rootView: FloatingView(store: store, catID: cat.id))
@@ -93,36 +94,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         if args.contains("--meal-test") { runMealSmokeTest() }
         if args.contains("--interaction-test") {runInteractionSmokeTest()}
         if args.contains("--shop-test") {runShopSmokeTest()}
+        if args.contains("--language-test") {runLanguageSmokeTest()}
     }
 
     func createMenus() {
         let mainMenu = NSMenu()
         let root = NSMenuItem()
         let appMenu = NSMenu()
-        appMenu.addItem(withTitle: "關於函吉的小日子", action: #selector(openHome), keyEquivalent: "")
+        appMenu.addItem(withTitle: store.t("關於函吉的小日子"), action: #selector(openHome), keyEquivalent: "")
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "結束函吉的小日子", action: #selector(quitApp), keyEquivalent: "q")
+        appMenu.addItem(withTitle: store.t("結束函吉的小日子"), action: #selector(quitApp), keyEquivalent: "q")
         root.submenu = appMenu
         mainMenu.addItem(root)
-        let editItem = NSMenuItem(title: "編輯", action: nil, keyEquivalent: "")
-        let edit = NSMenu(title: "編輯")
-        edit.addItem(withTitle: "復原", action: Selector(("undo:")), keyEquivalent: "z")
-        edit.addItem(withTitle: "剪下", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
-        edit.addItem(withTitle: "拷貝", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-        edit.addItem(withTitle: "貼上", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
-        edit.addItem(withTitle: "全選", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        let editItem = NSMenuItem(title: store.t("編輯"), action: nil, keyEquivalent: "")
+        let edit = NSMenu(title: store.t("編輯"))
+        edit.addItem(withTitle: store.t("復原"), action: Selector(("undo:")), keyEquivalent: "z")
+        edit.addItem(withTitle: store.t("剪下"), action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        edit.addItem(withTitle: store.t("拷貝"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        edit.addItem(withTitle: store.t("貼上"), action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        edit.addItem(withTitle: store.t("全選"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
         editItem.submenu = edit
         mainMenu.addItem(editItem)
         NSApp.mainMenu = mainMenu
-        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        statusItem.button?.image = NSImage(systemSymbolName: "pawprint.fill", accessibilityDescription: "函吉的小日子")
+        if statusItem == nil {statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)}
+        statusItem.button?.image = NSImage(systemSymbolName: "pawprint.fill", accessibilityDescription: store.t("函吉的小日子"))
         let menu = NSMenu()
-        menu.addItem(withTitle: "回到函吉的小家", action: #selector(openHome), keyEquivalent: "")
-        menu.addItem(withTitle: "顯示／隱藏桌面函吉", action: #selector(toggleCompanion), keyEquivalent: "")
-        menu.addItem(withTitle: "把函吉帶回畫面內", action: #selector(resetPosition), keyEquivalent: "")
-        menu.addItem(withTitle: "收回所有道具", action: #selector(recallProps), keyEquivalent: "")
+        menu.addItem(withTitle: store.t("回到函吉的小家"), action: #selector(openHome), keyEquivalent: "")
+        menu.addItem(withTitle: store.t("顯示／隱藏桌面函吉"), action: #selector(toggleCompanion), keyEquivalent: "")
+        menu.addItem(withTitle: store.t("把函吉帶回畫面內"), action: #selector(resetPosition), keyEquivalent: "")
+        menu.addItem(withTitle: store.t("收回所有道具"), action: #selector(recallProps), keyEquivalent: "")
         menu.addItem(.separator())
-        menu.addItem(withTitle: "結束函吉的小日子", action: #selector(quitApp), keyEquivalent: "q")
+        menu.addItem(withTitle: store.t("結束函吉的小日子"), action: #selector(quitApp), keyEquivalent: "q")
         menu.items.forEach { $0.target = self }
         statusItem.menu = menu
         appMenu.items.forEach { $0.target = self }
@@ -338,7 +340,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 @main
 struct HanjiApplication {
     static func main() {
-        if CommandLine.arguments.contains("--self-test") { runCoreTests(); runGameTests(); runFamilyTests(); runPhysicsTests(); runCollisionTests(); runPawTests(); runMealTests(); return }
+        if CommandLine.arguments.contains("--self-test") { runCoreTests(); runGameTests(); runFamilyTests(); runPhysicsTests(); runCollisionTests(); runPawTests(); runMealTests(); runLocalizationTests(); return }
         if CommandLine.arguments.contains("--quit-running-instances") {
             let running=NSRunningApplication.runningApplications(withBundleIdentifier:"family.hanji.companion").filter {$0.processIdentifier != ProcessInfo.processInfo.processIdentifier}
             for app in running {_=app.terminate()}

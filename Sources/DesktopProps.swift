@@ -69,6 +69,7 @@ extension AppDelegate {
         panel.isOpaque=false;panel.backgroundColor = .clear;panel.hasShadow=false;panel.level = .floating;panel.hidesOnDeactivate=false;panel.isReleasedWhenClosed=false
         panel.collectionBehavior=[.canJoinAllSpaces,.fullScreenAuxiliary]
         let view=DesktopPropView(prop:prop,frame:NSRect(x:0,y:0,width:size,height:size))
+        view.toolTip=store.t("拖曳擺放，按右鍵收起")
         view.onDrag={ [weak self] in self?.propTimers[key]?.invalidate();self?.propTimers[key]=nil;self?.store.interact() }
         view.onMove={ [weak self] in self?.reactToDesktopProp(key) }
         view.onDrop={ [weak self] point in

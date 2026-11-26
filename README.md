@@ -1,20 +1,30 @@
 # 函吉的小日子 · Hanji Companion
 
+**繁體中文 · [English](README.en.md)**
+
 四隻貓的原生 macOS 桌面陪伴 App。牠們會散步、吃飯、喝水、睡覺、玩耍與互蹭；也能一起到桌面陪伴使用者。
 
 **完全離線，不需要 ChatGPT 帳號、API 金鑰或訂閱。** 使用 Swift、SwiftUI 與 AppKit 製作。
+
+An offline macOS desktop companion with four cats to care for, play with, and share your day. Switch freely between Traditional Chinese, English, Japanese, and Korean. No ChatGPT account, API key, or subscription required. [Read the English guide →](README.en.md)
 
 ![小家與道具列](docs/images/home.png)
 
 ## 下載與安裝
 
-到 [Releases 下載最新版](https://github.com/stephenlin0307-dot/hanji-companion/releases/latest) 的 `HanjiCompanion-1.3.2-macOS-arm64.zip`，解壓縮後將「函吉的小日子.app」移到「應用程式」。
+到 [Releases 下載最新版](https://github.com/stephenlin0307-dot/hanji-companion/releases/latest) 的 `HanjiCompanion-1.4.0-macOS-arm64.zip`，解壓縮後將「函吉的小日子.app」移到「應用程式」。
 
 - 適用 **Apple Silicon Mac、macOS 13 以上**。
 - 安裝於 `/Applications` 後，同一台 Mac 的其他使用者也能開啟，每個帳號各自保存進度。
 - 開啟後有獨立 Dock 圖示；可在圖示的「選項」中選擇「保留在 Dock」。
 - 關閉主視窗後，桌面貓仍會繼續活動；按 `⌘Q` 完全結束。
 - 此下載版使用 ad-hoc 簽章，尚未經 Apple 公證，macOS 可能顯示未知開發者提示。亦可使用下方方式自行編譯。
+
+## 語言切換
+
+左側 Hanji 標誌下方的 **🌐 語言** 選單可切換 **繁體中文、English、日本語、한국어**；「貼心設定」裡也有相同選項。介面、道具說明、右鍵選單與選單列立即更新，不需要重開 App。
+
+每個 macOS 使用者各自記住語言。首次開啟依系統偏好選擇支援的語言，沒有符合項目時使用英文；更新和切換都會保留進度、收藏與道具位置。Finder／Dock 顯示的 App 名稱由 macOS 語言設定決定。
 
 ## 四位小夥伴
 
@@ -70,7 +80,7 @@ test_dir=$(mktemp -d)
   --interaction-test --data-directory "$test_dir"
 ```
 
-另外提供 `--smoke-test`、`--meal-test` 和 `--shop-test`；每次都請使用新的獨立資料夾。詳細架構、測試與版本紀錄見 [開發說明](docs/DEVELOPMENT.txt)。
+另外提供 `--smoke-test`、`--meal-test`、`--shop-test` 和 `--language-test`；每次都請使用新的獨立資料夾。語言測試會驗證即時更新並輸出四種語言、四個頁面、兩種視窗尺寸的預覽。詳細架構、測試與版本紀錄見 [開發說明](docs/DEVELOPMENT.txt)。
 
 ## 資料與隱私
 

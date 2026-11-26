@@ -1,6 +1,7 @@
 import Foundation
 
 struct CompanionPreferences: Codable {
+    var languageCode = AppLanguage.preferred().rawValue
     var nickname = "妳"
     var personalMessage = "無論今天過得怎麼樣，回到這裡，就有人陪妳。"
     var remindersEnabled = false

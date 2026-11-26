@@ -66,6 +66,7 @@ extension AppDelegate {
         panel.isOpaque=false;panel.backgroundColor = .clear;panel.hasShadow=false;panel.level = .floating
         panel.hidesOnDeactivate=false;panel.isReleasedWhenClosed=false;panel.collectionBehavior=[.canJoinAllSpaces,.fullScreenAuxiliary]
         let view=DesktopWandView(frame:NSRect(x:0,y:0,width:180,height:220))
+        view.toolTip=store.t("拖曳木棒，羽毛會自然擺盪；按右鍵收起。")
         view.onMove={ [weak self] point in self?.chaseWand(point) ?? false }
         view.onClose={ [weak self] in self?.stopDesktopChase("wand");self?.wandPanel?.orderOut(nil);self?.wandPanel=nil }
         panel.contentView=view

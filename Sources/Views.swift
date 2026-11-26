@@ -70,7 +70,7 @@ struct HanjiSprite: View {
                     .scaleEffect(x: mealIndex != nil ? (meal?.facingLeft == true ? -1:1) : pawIndex != nil ? (strike.facingLeft ? -1:1) : (row == 2 || (rubbing && row != 1 && state.facingLeft) ? -1:1),y:1)
                     .frame(width:size,height:size,alignment:.bottom)
             }
-        }.accessibilityLabel(CatIdentity.named(id).displayName)
+        }.accessibilityLabel(CatIdentity.named(id).displayName(in:store.language))
     }
 }
 
@@ -104,9 +104,9 @@ struct HomeView: View {
                 }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 HStack {
                     Circle().fill(Palette.green).frame(width: 5, height: 5)
-                    Text("離線也在一起").font(.system(size: 11))
+                    Text(store.t("離線也在一起")).font(.system(size: 11))
                     Spacer()
-                    Text(store.saveError ?? "每個小日子，都值得被陪伴。").font(.system(size: 11))
+                    Text(store.saveError.map {store.t("尚未儲存：{error}",["error":$0])} ?? store.t("每個小日子，都值得被陪伴。")).font(.system(size: 11))
                         .foregroundStyle(store.saveError == nil ? Palette.muted : .red)
                 }.foregroundStyle(Palette.muted)
             }.padding(30)
@@ -114,6 +114,7 @@ struct HomeView: View {
         .background(Palette.cream)
         .foregroundStyle(Palette.ink)
         .frame(minWidth: 940, minHeight: 710)
+        .environment(\.locale,Locale(identifier:store.language.rawValue))
         .preferredColorScheme(.light)
     }
 
@@ -123,28 +124,29 @@ struct HomeView: View {
                 Image(systemName: "pawprint.fill").font(.system(size: 24)).foregroundStyle(Palette.green)
                 Text("Hanji").font(.system(size: 27, weight: .semibold, design: .serif))
             }.padding(.bottom, 5)
-            Text("函吉的陪伴日常").font(.system(size: 11)).foregroundStyle(Palette.muted)
+            Text(store.t("函吉的陪伴日常")).font(.system(size: 11)).foregroundStyle(Palette.muted)
+            LanguagePicker(store:store).padding(.top,22)
             VStack(spacing: 9) {
                 ForEach(Array(pages.enumerated()), id: \.offset) { index, page in
                     Button { store.selectedPage = index } label: {
                         HStack(spacing: 10) {
                             Image(systemName: page.0).frame(width: 18)
-                            Text(page.1).font(.system(size: 13, weight: store.selectedPage == index ? .semibold : .regular))
+                            Text(store.t(page.1)).font(.system(size: 13, weight: store.selectedPage == index ? .semibold : .regular))
                             Spacer(minLength: 0)
                         }.padding(.horizontal, 13).padding(.vertical, 13)
                             .foregroundStyle(store.selectedPage == index ? Palette.green : Palette.muted)
                             .background(store.selectedPage == index ? Color.white.opacity(0.9) : .clear, in: RoundedRectangle(cornerRadius: 12))
                     }.buttonStyle(.plain)
                 }
-            }.padding(.top, 42)
+            }.padding(.top, 24)
             Spacer()
             VStack(alignment: .leading, spacing: 12) {
-                Text("我們的默契").font(.system(size: 11)).foregroundStyle(Palette.muted)
+                Text(store.t("我們的默契")).font(.system(size: 11)).foregroundStyle(Palette.muted)
                 Text("Lv. \(store.progress.level)").font(.system(size: 26, weight: .medium, design: .rounded))
                 ProgressView(value: store.progress.levelProgress).tint(Palette.green)
-                Text(store.progress.bondTitle).font(.system(size: 11)).foregroundStyle(Palette.muted)
+                Text(store.t(store.progress.bondTitle)).font(.system(size: 11)).foregroundStyle(Palette.muted)
             }.padding(15).background(Palette.cream.opacity(0.8), in: RoundedRectangle(cornerRadius: 16))
-            Text("四隻貓，一個安心的小角落。").font(.system(size: 10)).foregroundStyle(Palette.muted).padding(.top, 20)
+            Text(store.t("四隻貓，一個安心的小角落。")).font(.system(size: 10)).foregroundStyle(Palette.muted).padding(.top, 20)
         }.padding(.horizontal, 20).padding(.top, 43).padding(.bottom, 26)
             .frame(width: 190).background(Color(red: 0.92, green: 0.93, blue: 0.88))
     }
@@ -152,18 +154,18 @@ struct HomeView: View {
     var header: some View {
         HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: 7) {
-                Text(["有函吉在，就是好日子。", "把小小的快樂，帶回家。", "妳專心，我陪妳。", "讓陪伴，剛剛好。 "][store.selectedPage])
+                Text(store.t(["有函吉在，就是好日子。", "把小小的快樂，帶回家。", "妳專心，我陪妳。", "讓陪伴，剛剛好。"][store.selectedPage]))
                     .font(.system(size: 23, weight: .semibold, design: .rounded))
-                Text(store.selectedPage == 0 ? "\(store.preferences.nickname)，\(CompanionWords.greeting(hour: Calendar.current.component(.hour, from: Date())))" : ["", "用日常陪伴得到的葉子幣，替函吉添點新玩意。", "留一小段時間，做眼前最想完成的事。", "屬於這個使用者帳號的小習慣。 "][store.selectedPage])
+                Text(store.selectedPage == 0 ? store.greeting : store.t(["", "用日常陪伴得到的葉子幣，替函吉添點新玩意。", "留一小段時間，做眼前最想完成的事。", "屬於這個使用者帳號的小習慣。"][store.selectedPage]))
                     .font(.system(size: 12)).foregroundStyle(Palette.muted)
             }
             Spacer()
-            Button { store.summonAll() } label: { Label("全部到桌面",systemImage:"desktopcomputer") }.buttonStyle(SoftButtonStyle(primary:true))
-            Button { store.returnAll() } label: { Label("全部回小家",systemImage:"house.fill") }.buttonStyle(SoftButtonStyle())
+            Button { store.summonAll() } label: { Label(store.t("全部到桌面"),systemImage:"desktopcomputer") }.buttonStyle(SoftButtonStyle(primary:true))
+            Button { store.returnAll() } label: { Label(store.t("全部回小家"),systemImage:"house.fill") }.buttonStyle(SoftButtonStyle())
             Label("\(store.progress.coins)", systemImage: "leaf.fill")
                 .font(.system(size: 16, weight: .semibold, design: .rounded)).foregroundStyle(Palette.green)
                 .padding(.horizontal, 15).padding(.vertical, 10).background(.white, in: Capsule())
-                .help("葉子幣是遊戲點數，不需要真實付款")
+                .help(store.t("葉子幣是遊戲點數，不需要真實付款"))
         }
     }
 }
@@ -181,19 +183,19 @@ struct TogetherView: View {
                     RoomView(store: store).frame(height: 290)
                     HStack {
                         VStack(alignment:.leading,spacing:4) {
-                            Text("我們的道具").font(.system(size:15,weight:.semibold))
-                            Text("道具移到誰身邊，就和誰互動。")
+                            Text(store.t("我們的道具")).font(.system(size:15,weight:.semibold))
+                            Text(store.t("道具移到誰身邊，就和誰互動。"))
                                 .font(.system(size:12)).foregroundStyle(Palette.muted)
                         }
                         Spacer()
-                        if store.heldTool == .wand { Button("到桌面玩") { store.startDesktopWand(store.selectedCatID) }.buttonStyle(SoftButtonStyle()) }
-                        Button { store.recallProps() } label: { Label("收回道具",systemImage:"tray.and.arrow.down.fill") }
+                        if store.heldTool == .wand { Button(store.t("到桌面玩")) { store.startDesktopWand(store.selectedCatID) }.buttonStyle(SoftButtonStyle()) }
+                        Button { store.recallProps() } label: { Label(store.t("收回道具"),systemImage:"tray.and.arrow.down.fill") }
                             .buttonStyle(SoftButtonStyle(primary:true))
-                            .help("收起小家與桌面的道具，保留收藏與擺放位置")
+                            .help(store.t("收起小家與桌面的道具，保留收藏與擺放位置"))
                     }
                     LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:10),count:6),spacing:10) {
                         ForEach(CareAction.allCases) { action in
-                            InventoryCard(title:action.title,prop:PropID.care(action),symbol:action == .rest ? "moon":"hand.draw",active:store.heldTool == action,onTap:{store.pickTool(action)})
+                            InventoryCard(title:store.t(action.title),prop:PropID.care(action),symbol:action == .rest ? "moon":"hand.draw",active:store.heldTool == action,onTap:{store.pickTool(action)})
                                 .onDrag { NSItemProvider(object:("hanji-care:"+action.rawValue) as NSString) }
                         }
                         ForEach(ownedItems) { item in
@@ -201,11 +203,11 @@ struct TogetherView: View {
                         }
                     }.id("home-tools")
                     HStack(spacing:10) {
-                        Text(ownedItems.isEmpty ? "商店買到的新道具，也會放在這裡。" : "買好的道具可直接拖到桌面或小家場景，收回後仍可取用。")
+                        Text(store.t(ownedItems.isEmpty ? "商店買到的新道具，也會放在這裡。" : "買好的道具可直接拖到桌面或小家場景，收回後仍可取用。"))
                             .font(.system(size:11)).foregroundStyle(Palette.muted)
                         Spacer(minLength:2)
-                        if store.heldTool != nil { Button("放下道具") { store.putToolAway() }.buttonStyle(SoftButtonStyle()) }
-                        else { Button { store.claimGift() } label: { Label("每日小禮物",systemImage:"gift") }.buttonStyle(SoftButtonStyle()).disabled(store.progress.giftDay == CompanionWords.dayKey()) }
+                        if store.heldTool != nil { Button(store.t("放下道具")) { store.putToolAway() }.buttonStyle(SoftButtonStyle()) }
+                        else { Button { store.claimGift() } label: { Label(store.t("每日小禮物"),systemImage:"gift") }.buttonStyle(SoftButtonStyle()).disabled(store.progress.giftDay == CompanionWords.dayKey()) }
                     }
                 }.padding(.bottom,5)
             }
@@ -244,13 +246,13 @@ struct HomeShopItem: View {
         item.isFurniture ? store.preferences.placedFurniture.contains(item.id):store.toyBodies[item.id] != nil
     }
     var body:some View {
-        InventoryCard(title:item.name,prop:PropID(rawValue:item.id),active:inRoom,onTap:{store.use(item)})
+        InventoryCard(title:store.t(item.name),prop:PropID(rawValue:item.id),active:inRoom,onTap:{store.use(item)})
             .overlay(InventoryDragSurface(prop:PropID(rawValue:item.id) ?? .ball,
                 onTap:{store.use(item)},onBegin:{store.interact();store.putToolAway()},
                 onDrop:{point in store.dropShopItem?(item.id,point)}).accessibilityHidden(true))
-            .accessibilityLabel(item.name)
+            .accessibilityLabel(store.t(item.name))
             .accessibilityIdentifier("home-item-"+item.id)
-            .help("拖到桌面或小家場景擺放；點一下在小家取用。"+item.description)
+            .help(store.t("拖到桌面或小家場景擺放；點一下在小家取用。")+store.t(item.description))
     }
 }
 
@@ -264,14 +266,14 @@ struct FamilyPicker: View {
                         HStack(spacing:8) {
                             HanjiSprite(store:store,size:42,catID:cat.id)
                             VStack(alignment:.leading,spacing:4) {
-                                Text(cat.displayName).font(.system(size:14,weight:.semibold)).lineLimit(1).minimumScaleFactor(0.85)
-                                Text(cat.detail).font(.system(size:10)).foregroundStyle(Palette.muted)
+                                Text(cat.displayName(in:store.language)).font(.system(size:14,weight:.semibold)).lineLimit(1).minimumScaleFactor(0.85)
+                                Text(store.t(cat.detail)).font(.system(size:10)).foregroundStyle(Palette.muted)
                             }
                             Spacer(minLength:0)
                         }
                     }.buttonStyle(.plain)
                     Button { store.summon(cat.id) } label: {
-                        Label(store.preferences.summonedCats.contains(cat.id) ? "回小家" : "到桌面陪伴", systemImage:store.preferences.summonedCats.contains(cat.id) ? "house.fill" : "desktopcomputer")
+                        Label(store.t(store.preferences.summonedCats.contains(cat.id) ? "回小家" : "到桌面陪伴"), systemImage:store.preferences.summonedCats.contains(cat.id) ? "house.fill" : "desktopcomputer")
                             .font(.system(size:13,weight:.semibold)).frame(maxWidth:.infinity).frame(height:34)
                             .foregroundStyle(store.preferences.summonedCats.contains(cat.id) ? Palette.green : .white)
                             .background(store.preferences.summonedCats.contains(cat.id) ? Palette.green.opacity(0.12) : Palette.green,in:RoundedRectangle(cornerRadius:9))
@@ -358,11 +360,12 @@ struct RoomView: View {
 struct ShopView: View {
     @ObservedObject var store: CompanionStore
     var body: some View {
+        ScrollView {
         VStack(alignment: .leading, spacing: 18) {
             HStack {
-                Label("葉子幣只在遊戲中使用", systemImage: "leaf").font(.system(size: 12)).foregroundStyle(Palette.green)
+                Label(store.t("葉子幣只在遊戲中使用"), systemImage: "leaf").font(.system(size: 12)).foregroundStyle(Palette.green)
                 Spacer()
-                Text("已收藏 \(store.progress.owned.count) / \(ShopItem.catalog.count)").font(.system(size: 12)).foregroundStyle(Palette.muted)
+                Text(store.t("已收藏 {owned} / {total}",["owned":String(store.progress.owned.count),"total":String(ShopItem.catalog.count)])).font(.system(size: 12)).foregroundStyle(Palette.muted)
             }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14), count: 3), spacing: 15) {
                 ForEach(ShopItem.catalog) { item in
@@ -373,22 +376,23 @@ struct ShopView: View {
                             PropView(id:PropID(rawValue:item.id) ?? .ball,size:90).frame(maxWidth:.infinity,maxHeight:.infinity)
                             if owned { Image(systemName: "checkmark.seal.fill").foregroundStyle(Palette.green).padding(8) }
                         }.frame(height: 88)
-                        Text(item.name).font(.system(size: 14, weight: .semibold))
-                        Text(item.description).font(.system(size: 10)).foregroundStyle(Palette.muted).lineLimit(2).frame(height: 28, alignment: .top)
+                        Text(store.t(item.name)).font(.system(size: 14, weight: .semibold))
+                        Text(store.t(item.description)).font(.system(size: 10)).foregroundStyle(Palette.muted).lineLimit(2).frame(height: 28, alignment: .top)
                         Button {
                             if owned { store.selectedPage=0 } else { store.buy(item) }
                         } label: {
                             HStack {
                                 if !owned { Image(systemName: "leaf.fill") }
-                                Text(owned ? "回小家使用" : "\(item.price) · 帶回家")
+                                Text(owned ? store.t("回小家使用") : store.t("{price} · 帶回家",["price":String(item.price)]))
                             }.frame(maxWidth: .infinity)
                         }.buttonStyle(SoftButtonStyle(primary: owned)).disabled(!owned && store.progress.coins < item.price)
-                        if owned { Text("已放入下方道具列").font(.system(size:11)).foregroundStyle(Palette.muted).frame(maxWidth:.infinity) }
+                        if owned { Text(store.t("已放入下方道具列")).font(.system(size:11)).foregroundStyle(Palette.muted).frame(maxWidth:.infinity) }
                     }.padding(15).background(.white.opacity(0.9), in: RoundedRectangle(cornerRadius: 20))
                 }
             }
-            Text("摸摸、照顧函吉、領取每日禮物，或完成一段專心時間，就能累積葉子幣。")
+            Text(store.t("摸摸、照顧函吉、領取每日禮物，或完成一段專心時間，就能累積葉子幣。"))
                 .font(.system(size: 11)).foregroundStyle(Palette.muted)
+        }.padding(.bottom,5)
         }
     }
 }
@@ -399,7 +403,7 @@ struct FocusView: View {
         VStack(spacing: 21) {
             HStack(spacing: 8) {
                 ForEach([15, 25, 45], id: \.self) { minutes in
-                    Button("\(minutes) 分鐘") { store.focus.select(minutes: minutes) }
+                    Button(store.t("{minutes} 分鐘",["minutes":String(minutes)])) { store.focus.select(minutes: minutes) }
                         .buttonStyle(SoftButtonStyle(primary: Int(store.focus.duration) == minutes * 60))
                         .disabled(store.focus.phase != .idle)
                 }
@@ -410,16 +414,16 @@ struct FocusView: View {
                 VStack(spacing: 0) {
                     HanjiSprite(store: store, size: 126)
                     Text(store.focus.display).font(.system(size: 47, weight: .light, design: .rounded)).monospacedDigit()
-                    Text(store.focus.phase == .running ? "不用急，一點一點來。" : "準備好了，就一起開始。").font(.system(size: 11)).foregroundStyle(Palette.muted).padding(.top, 8)
+                    Text(store.t(store.focus.phase == .running ? "不用急，一點一點來。" : "準備好了，就一起開始。")).font(.system(size: 11)).foregroundStyle(Palette.muted).padding(.top, 8)
                 }
             }.frame(width: 300, height: 300)
             HStack(spacing: 12) {
-                Button(store.focus.phase == .running ? "休息一下" : (store.focus.phase == .paused ? "繼續專心" : "一起開始")) { store.toggleFocus() }.buttonStyle(SoftButtonStyle(primary: true))
-                Button("重新計時") { store.focus.reset() }.buttonStyle(SoftButtonStyle())
+                Button(store.t(store.focus.phase == .running ? "休息一下" : (store.focus.phase == .paused ? "繼續專心" : "一起開始"))) { store.toggleFocus() }.buttonStyle(SoftButtonStyle(primary: true))
+                Button(store.t("重新計時")) { store.focus.reset() }.buttonStyle(SoftButtonStyle())
             }
-            Text("今天完成 \(store.preferences.focusSessions) 段專心時間 · 每次完成 +15 葉子幣")
+            Text(store.t("今天完成 {count} 段專心時間 · 每次完成 +15 葉子幣",["count":String(store.preferences.focusSessions)]))
                 .font(.system(size: 12)).foregroundStyle(Palette.muted)
-            Text("計時時請讓 App 保持開啟，關閉主視窗仍會繼續。").font(.system(size: 10)).foregroundStyle(Palette.muted)
+            Text(store.t("計時時請讓 App 保持開啟，關閉主視窗仍會繼續。")).font(.system(size: 10)).foregroundStyle(Palette.muted)
         }.frame(maxWidth: .infinity).padding(.top, 6)
     }
 }
@@ -429,47 +433,51 @@ struct SettingsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
+                VStack(alignment:.leading,spacing:10) {
+                    LanguagePicker(store:store)
+                    Text(store.t("切換後立即套用，並記住這個帳號的選擇。")).font(.system(size:11)).foregroundStyle(Palette.muted)
+                }.padding(21).frame(maxWidth:.infinity,alignment:.leading).background(.white,in:RoundedRectangle(cornerRadius:18))
                 VStack(alignment: .leading, spacing: 17) {
-                    Text("桌面上的函吉").font(.system(size: 15, weight: .semibold))
-                    Toggle("顯示桌面小夥伴", isOn: $store.preferences.showCompanion).onChange(of: store.preferences.showCompanion) { _ in store.changed() }
-                    Toggle("陪在其他視窗上方", isOn: $store.preferences.alwaysOnTop).onChange(of: store.preferences.alwaysOnTop) { _ in store.changed() }
-                    Toggle("偶爾在桌面散散步", isOn: $store.preferences.roaming).onChange(of: store.preferences.roaming) { _ in store.changed() }
-                    Toggle("讓牠們自己吃飯、睡覺和找同伴", isOn: $store.preferences.autonomous).onChange(of: store.preferences.autonomous) { _ in store.changed() }
-                    Toggle("久沒互動，就來使用中的視窗邊蹭蹭", isOn: $store.preferences.attentionSeeking).onChange(of: store.preferences.attentionSeeking) { _ in store.changed() }
+                    Text(store.t("桌面上的函吉")).font(.system(size: 15, weight: .semibold))
+                    Toggle(store.t("顯示桌面小夥伴"), isOn: $store.preferences.showCompanion).onChange(of: store.preferences.showCompanion) { _ in store.changed() }
+                    Toggle(store.t("陪在其他視窗上方"), isOn: $store.preferences.alwaysOnTop).onChange(of: store.preferences.alwaysOnTop) { _ in store.changed() }
+                    Toggle(store.t("偶爾在桌面散散步"), isOn: $store.preferences.roaming).onChange(of: store.preferences.roaming) { _ in store.changed() }
+                    Toggle(store.t("讓牠們自己吃飯、睡覺和找同伴"), isOn: $store.preferences.autonomous).onChange(of: store.preferences.autonomous) { _ in store.changed() }
+                    Toggle(store.t("久沒互動，就來使用中的視窗邊蹭蹭"), isOn: $store.preferences.attentionSeeking).onChange(of: store.preferences.attentionSeeking) { _ in store.changed() }
                     HStack {
-                        Text("多久沒互動時來找妳")
+                        Text(store.t("多久沒互動時來找妳"))
                         Spacer()
-                        Picker("撒嬌間隔", selection: $store.preferences.attentionMinutes) {
-                            ForEach([3, 8, 15, 30], id: \.self) { Text("\($0) 分鐘").tag($0) }
+                        Picker(store.t("撒嬌間隔"), selection: $store.preferences.attentionMinutes) {
+                            ForEach([3, 8, 15, 30], id: \.self) { Text(store.t("{minutes} 分鐘",["minutes":String($0)])).tag($0) }
                         }.labelsHidden().frame(width: 120).onChange(of: store.preferences.attentionMinutes) { _ in store.changed() }
                     }
-                    Button("現在叫牠來蹭蹭") { store.requestAttention(store.selectedCatID, at: Date()) }.buttonStyle(SoftButtonStyle())
-                    Toggle("輕柔的喵叫聲",isOn:$store.preferences.soundEnabled).onChange(of:store.preferences.soundEnabled) { _ in store.changed() }
-                    HStack { Text("喵聲音量"); Slider(value:$store.preferences.soundVolume,in:0...0.8).frame(width:180).onChange(of:store.preferences.soundVolume) { _ in store.changed() } }
-                    Toggle("減少動畫", isOn: $store.preferences.reducedMotion).onChange(of: store.preferences.reducedMotion) { _ in store.changed() }
-                    Text("拖曳函吉可以換位置；點一下摸摸牠，按右鍵可以餵食、喝水和回到小家。")
+                    Button(store.t("現在叫牠來蹭蹭")) { store.requestAttention(store.selectedCatID, at: Date()) }.buttonStyle(SoftButtonStyle())
+                    Toggle(store.t("輕柔的喵叫聲"),isOn:$store.preferences.soundEnabled).onChange(of:store.preferences.soundEnabled) { _ in store.changed() }
+                    HStack { Text(store.t("喵聲音量")); Slider(value:$store.preferences.soundVolume,in:0...0.8).frame(width:180).onChange(of:store.preferences.soundVolume) { _ in store.changed() } }
+                    Toggle(store.t("減少動畫"), isOn: $store.preferences.reducedMotion).onChange(of: store.preferences.reducedMotion) { _ in store.changed() }
+                    Text(store.t("拖曳函吉可以換位置；點一下摸摸牠，按右鍵可以餵食、喝水和回到小家。"))
                         .font(.system(size: 11)).foregroundStyle(Palette.muted)
-                    Text("撒嬌以蹭頭和身體動作呈現，不顯示文字或狀態圖示。專心計時時暫停打擾。")
+                    Text(store.t("撒嬌以蹭頭和身體動作呈現，不顯示文字或狀態圖示。專心計時時暫停打擾。"))
                         .font(.system(size: 11)).foregroundStyle(Palette.muted)
                 }.font(.system(size: 12)).toggleStyle(.switch).padding(21).background(.white, in: RoundedRectangle(cornerRadius: 18))
                 VStack(alignment: .leading, spacing: 14) {
-                    Toggle("輕輕提醒妳喝水、伸展", isOn: $store.preferences.remindersEnabled)
+                    Toggle(store.t("輕輕提醒妳喝水、伸展"), isOn: $store.preferences.remindersEnabled)
                         .onChange(of: store.preferences.remindersEnabled) { _ in store.changed(reminder: true) }.toggleStyle(.switch)
                     HStack {
-                        Text("提醒間隔")
+                        Text(store.t("提醒間隔"))
                         Spacer()
-                        Picker("提醒間隔", selection: $store.preferences.reminderMinutes) {
-                            ForEach([30, 45, 60, 90], id: \.self) { Text("\($0) 分鐘").tag($0) }
+                        Picker(store.t("提醒間隔"), selection: $store.preferences.reminderMinutes) {
+                            ForEach([30, 45, 60, 90], id: \.self) { Text(store.t("{minutes} 分鐘",["minutes":String($0)])).tag($0) }
                         }.labelsHidden().frame(width: 120).onChange(of: store.preferences.reminderMinutes) { _ in store.changed(reminder: true) }
                     }
-                    Text("提醒時只會輕輕喵一聲。專心計時時暫緩；可以隨時關閉。")
+                    Text(store.t("提醒時只會輕輕喵一聲。專心計時時暫緩；可以隨時關閉。"))
                         .font(.system(size: 11)).foregroundStyle(Palette.muted)
                 }.font(.system(size: 12)).padding(21).background(.white, in: RoundedRectangle(cornerRadius: 18))
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("安心離線使用").font(.system(size: 13, weight: .semibold))
-                    Text("不需帳號、不連接 ChatGPT、不傳送資料。函吉的狀態與收藏只會留在目前的 macOS 使用者帳號。換到另一個帳號，就有自己的小日子。")
+                    Text(store.t("安心離線使用")).font(.system(size: 13, weight: .semibold))
+                    Text(store.t("不需帳號、不連接 ChatGPT、不傳送資料。函吉的狀態與收藏只會留在目前的 macOS 使用者帳號。換到另一個帳號，就有自己的小日子。"))
                         .font(.system(size: 11)).foregroundStyle(Palette.muted).lineSpacing(5)
-                    Text("函吉的小日子 1.3.2 · 專為家裡的小日常製作")
+                    Text(store.t("{app} {version} · 專為家裡的小日常製作",["app":store.t("函吉的小日子"),"version":Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? ""]))
                         .font(.system(size: 10)).foregroundStyle(Palette.muted).padding(.top, 5)
                 }.padding(.horizontal, 4)
             }.padding(.bottom, 5)
@@ -485,14 +493,15 @@ struct FloatingView: View {
             HanjiSprite(store:store,size:150,catID:catID,desktop:true)
                 .overlay(DragSurface(onTap:{store.care(.cuddle,catID:catID)},onMove:{origin in store.interact();store.preferences.catPositions[catID]=[origin.x,origin.y];store.save()},onCare:{action in if action == .wand {store.startDesktopWand(catID)} else {store.care(action,catID:catID)}},onHome:{store.selectedCatID=catID;store.showHome?()},onHide:{store.summon(catID)}))
             HStack(spacing:9) {
-                Button { store.selectedCatID=catID;store.showHome?() } label:{Label("開啟小家",systemImage:"house")}
-                Button { store.summon(catID) } label:{Label("回家",systemImage:"arrow.uturn.backward")}
+                Button { store.selectedCatID=catID;store.showHome?() } label:{Label(store.t("開啟小家"),systemImage:"house")}
+                Button { store.summon(catID) } label:{Label(store.t("回家"),systemImage:"arrow.uturn.backward")}
             }.font(.system(size:12,weight:.semibold)).buttonStyle(.plain).foregroundStyle(Palette.green)
                 .padding(.horizontal,15).frame(height:36).background(Palette.cream,in:Capsule())
                 .opacity(store.hoveredPets.contains(catID) ? 1:0)
         }.frame(width:270,height:235)
             .onHover { entered in if entered {store.hoveredPets.insert(catID);store.interact()} else {store.hoveredPets.remove(catID)} }
-            .preferredColorScheme(.light)
+            .environment(\.locale,Locale(identifier:store.language.rawValue))
+        .preferredColorScheme(.light)
     }
 }
 
@@ -523,16 +532,18 @@ final class DragView: NSView {
         onCare?(action); return true
     }
     override func rightMouseDown(with event: NSEvent) {
+        let store=(NSApp.delegate as? AppDelegate)?.store
+        func t(_ key:String)->String {store?.t(key) ?? L10n.text(key,language:.preferred())}
         let menu = NSMenu()
         if let title=window?.title,!title.isEmpty {menu.addItem(withTitle:title,action:nil,keyEquivalent:"");menu.addItem(.separator())}
-        let home = menu.addItem(withTitle: "回到小家", action: #selector(homeAction), keyEquivalent: ""); home.target = self
+        let home = menu.addItem(withTitle: t("回到小家"), action: #selector(homeAction), keyEquivalent: ""); home.target = self
         menu.addItem(.separator())
         for action in CareAction.allCases {
-            let item = menu.addItem(withTitle: action.title, action: #selector(careAction(_:)), keyEquivalent: "")
+            let item = menu.addItem(withTitle: t(action.title), action: #selector(careAction(_:)), keyEquivalent: "")
             item.representedObject = action.rawValue; item.target = self
         }
         menu.addItem(.separator())
-        let hide = menu.addItem(withTitle: "讓這隻貓回家", action: #selector(hideAction), keyEquivalent: ""); hide.target = self
+        let hide = menu.addItem(withTitle: t("讓這隻貓回家"), action: #selector(hideAction), keyEquivalent: ""); hide.target = self
         NSMenu.popUpContextMenu(menu, with: event, for: self)
     }
     @objc func homeAction() { onHome?() }

@@ -50,6 +50,7 @@ final class CompanionStore: ObservableObject {
     private var throwVelocity = CGVector.zero
     var showHome: (() -> Void)?
     var updatePanel: (() -> Void)?
+    var languageDidChange: (() -> Void)?
     var movePet: ((String, String?) -> Void)?
     var seekAttention: ((String) -> Void)?
     private var timer: Timer?
@@ -115,7 +116,7 @@ final class CompanionStore: ObservableObject {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             let files = [("preferences.json", try JSONEncoder().encode(preferences)), ("progress.json", try JSONEncoder().encode(progress)), ("cats.json", try JSONEncoder().encode(catNeeds))]
             for (name, data) in files { try data.write(to: directory.appendingPathComponent(name), options: .atomic) }; saveError = nil
-        } catch { saveError = "尚未儲存：\(error.localizedDescription)" }
+        } catch { saveError = error.localizedDescription }
     }
     func changed(reminder: Bool = false) {
         preferences.nickname = String(preferences.nickname.prefix(20)); preferences.personalMessage = String(preferences.personalMessage.prefix(500))
